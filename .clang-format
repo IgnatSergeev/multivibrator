@@ -16,12 +16,6 @@ IncludeCategories:
   - Regex: '^".*'
     CaseSensitive: true
     Priority: 1
-  - Regex: '^<smm'
-    CaseSensitive: true
-    Priority: 2
-  - Regex: '^<(gtest|gmock|nlohmann|boost|fmt)'
-    CaseSensitive: true
-    Priority: 3
   - Regex: "<[[:alnum:]_]+>"
     CaseSensitive: true
     Priority: 4
