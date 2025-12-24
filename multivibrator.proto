@@ -1,9 +1,11 @@
 syntax = "proto3";
 
+import "google/protobuf/empty.proto";
+
 package mv;
 
 service MultiVibrator {
-  rpc exchange(Msg) returns (Msg);
+  rpc initiate(Msg) returns (google.protobuf.Empty);
 }
 
 message Msg {

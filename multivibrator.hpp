@@ -2,6 +2,7 @@
 
 #include "multivibrator.grpc.pb.h"
 
+#include <condition_variable>
 #include <memory>
 #include <string>
 
@@ -11,19 +12,26 @@ namespace mv::element {
 
 class Service final : public MultiVibrator::Service {
 public:
-    explicit Service(std::string msg);
+    explicit Service();
 
-    grpc::Status exchange(grpc::ServerContext* context, const Msg* request, Msg* reply) override;
+    grpc::Status initiate(grpc::ServerContext* context,
+                          const Msg* request,
+                          google::protobuf::Empty* reply) override;
+
+    std::string wait();
 
 private:
-    std::string msg;
+    std::optional<std::string> msg;
+
+    std::mutex mutex;
+    std::condition_variable cond;
 };
 
 class Client {
 public:
     Client(std::shared_ptr<grpc::Channel> channel);
 
-    std::string exchange(const std::string& msg);
+    void initiate(const std::string& msg);
 
 private:
     std::unique_ptr<MultiVibrator::Stub> stub;

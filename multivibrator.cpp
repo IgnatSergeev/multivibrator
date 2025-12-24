@@ -8,30 +8,39 @@
 
 namespace mv::element {
 
-Service::Service(std::string msg) : msg(std::move(msg)) {}
+Service::Service() {}
 
-grpc::Status Service::exchange(grpc::ServerContext* context, const Msg* request, Msg* reply) {
-    reply->set_data(this->msg);
+grpc::Status Service::initiate(grpc::ServerContext* context,
+                               const Msg* request,
+                               google::protobuf::Empty* reply) {
+    std::unique_lock lock(this->mutex);
+    this->msg = request->data();
+    lock.unlock();
+    this->cond.notify_all();
+
     return grpc::Status::OK;
+}
+
+std::string Service::wait() {
+    std::unique_lock lock(this->mutex);
+    this->cond.wait(lock, [this]() { return !this->msg->empty(); });
+    return this->msg.value();
 }
 
 Client::Client(std::shared_ptr<grpc::Channel> channel) : stub(MultiVibrator::NewStub(channel)) {}
 
-std::string Client::exchange(const std::string& msg) {
+void Client::initiate(const std::string& msg) {
     Msg request;
     request.set_data(msg);
 
-    Msg reply;
+    google::protobuf::Empty reply;
     grpc::ClientContext context;
     context.set_deadline(std::chrono::system_clock::now() + std::chrono::seconds(5));
 
-    grpc::Status status = stub->exchange(&context, request, &reply);
+    grpc::Status status = stub->initiate(&context, request, &reply);
 
-    if (status.ok()) {
-        return reply.data();
+    if (!status.ok()) {
+        throw std::runtime_error("RPC error");
     }
-
-    throw std::runtime_error("RPC error");
 }
-
 }    // namespace mv::element
