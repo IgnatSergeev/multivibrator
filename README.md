@@ -14,7 +14,8 @@
 
 ## Сборка
 
-`cmake -B build && cmake --build build`
+`CXX=clang++ cmake -B build -G Ninja && cmake --build build`
+(кланг важен)
 
 ## Запуск
 
