@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package mv;
+
+service MultiVibrator {
+  rpc exchange(Msg) returns (Msg);
+}
+
+message Msg {
+  string data = 1;
+}
